@@ -260,7 +260,6 @@ seconds = 15
 seconds = 20
 presence_minutes = 10
 streep_credentials = "~/.config/slideshow/streep.json"   # {"password": "..."} of the streep system: each streep feeds it (+1) and it says thank you
-cry_minutes = 20   # below half health it cries on the speakers about this often (not while muted or during bieruur)
 
 [poll]
 # The weekly dilemma: vote on the TV, or scan the QR code and vote on a Google Form (docs/setup/weekly-dilemma.md).

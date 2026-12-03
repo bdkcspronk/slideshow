@@ -108,7 +108,7 @@ class SlideRenderer:
 		return {"html": self.render(slide), "seconds": slide.seconds, "rate": slide.rate, "refresh": slide.refresh_seconds, "cut_short": slide.cut_short}
 
 	def next_slide(self) -> dict:
-		return self.start(self.app.scheduler.next_slide(self.app.clock.now()), rotation=True)
+		return self.start(self.app.scheduler.next_slide(self.app.clock.now()))
 
 	def shortcut(self, key: str) -> dict | None:
 		"""The slide of the provider under a shortcut key, drawn now; {"message": ...} if it has nothing
@@ -142,7 +142,7 @@ class SlideRenderer:
 			return {"message": f"{channel['label']}: {getattr(provider, 'nothing_to_show', 'Nothing to show right now')}"}
 		return self.start(slide)
 
-	def start(self, slide: Slide, rotation: bool = False) -> dict:
+	def start(self, slide: Slide) -> dict:
 		"""Render a slide and make it the current one."""
 		try:
 			response = self.as_json(slide)
@@ -154,8 +154,6 @@ class SlideRenderer:
 		response["id"] = self.remember(slide)
 		if slide.announce:
 			self.app.announcer.say_quote(slide.announce)
-		if rotation and slide.sound:
-			self.app.announcer.play_sound(slide.sound)
 		return response
 
 	def remember(self, slide: Slide) -> int:
@@ -373,8 +371,6 @@ class Handler(BaseHTTPRequestHandler):
 			self.send_error(HTTPStatus.BAD_REQUEST, "this slide is not interactive")
 			return
 		answered = time.perf_counter()
-		if slide is not None and slide.sound:
-			self.server.app.announcer.play_sound(slide.sound)   # e.g. the pet cat meowing when it's fed
 		number = self.server.renderer.remember(slide) if slide is not None else None   # its updates now come from this slide
 		html = self.server.renderer.render(slide) if slide else None
 		rendered = time.perf_counter()
